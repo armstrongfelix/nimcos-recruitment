@@ -14,6 +14,8 @@ const firebaseConfig = {
 // Initialise Firebase once and reuse these exports across the whole app.
 const app = initializeApp(firebaseConfig)
 
+// The Firestore database in this Firebase project is named "default"
+// (not the built-in "(default)" database), so it must be passed explicitly.
 export const auth = getAuth(app)
-export const db = getFirestore(app)
+export const db = getFirestore(app, 'default')
 export default app

@@ -1255,8 +1255,11 @@ hr {
   }
 
   .panel,
-  .report-section,
   tr {
     break-inside: avoid;
+  }
+
+  .report-heading {
+    break-after: avoid;
   }
 }

@@ -42,6 +42,8 @@ export function getAuthErrorMessage(error) {
       return 'Firebase Authentication is not set up correctly. Check the Firebase console and your .env file.'
     case 'permission-denied':
       return 'You do not have permission to perform this action.'
+    case 'not-found':
+      return 'Cloud Firestore is not set up for this project yet. Create the Firestore database in the Firebase console and publish firestore.rules, then try again.'
     default:
       return 'Something went wrong. Please try again.'
   }

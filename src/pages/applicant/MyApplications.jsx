@@ -8,7 +8,7 @@ import {
   getApplicantInterviews,
 } from '../../services/applicationService'
 import { APPLICATION_STATUS, getQualificationLabel } from '../../utils/constants'
-import { formatDate } from '../../utils/validators'
+import { formatDate, formatTime } from '../../utils/validators'
 
 export default function MyApplications() {
   const { user } = useAuth()
@@ -124,7 +124,7 @@ export default function MyApplications() {
                         <strong>Date:</strong> {formatDate(interview.date)}
                       </p>
                       <p>
-                        <strong>Time:</strong> {interview.time || 'Not available'}
+                        <strong>Time:</strong> {formatTime(interview.time)}
                       </p>
                       <p>
                         <strong>Venue:</strong> {interview.venue || 'Not available'}

@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import AdminSidebar from '../components/admin/AdminSidebar'
 import useAuth from '../hooks/useAuth'
-
-const adminLinks = [
-  { to: '/admin', label: 'Dashboard', end: true },
-  { to: '/admin/jobs', label: 'Manage Jobs' },
-  { to: '/admin/applications', label: 'Applications' },
-  { to: '/admin/interviews', label: 'Interviews' },
-  { to: '/admin/reports', label: 'Reports' },
-]
 
 // Shared layout for admin pages: left sidebar, top bar and content area.
 export default function AdminLayout() {
@@ -24,6 +17,18 @@ export default function AdminLayout() {
     window.scrollTo(0, 0)
   }, [location.pathname])
 
+  // Stop the page behind the phone sidebar from scrolling while it is open.
+  useEffect(() => {
+    if (!sidebarOpen) return undefined
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [sidebarOpen])
+
   async function handleLogout() {
     try {
       await logout()
@@ -33,45 +38,15 @@ export default function AdminLayout() {
     navigate('/admin/login', { replace: true })
   }
 
-  const adminName = profile?.name || user?.email || 'Administrator'
+  const adminName = profile?.fullname || profile?.name || user?.email || 'Administrator'
 
   return (
     <div className="admin-shell">
-      <aside className={`admin-sidebar${sidebarOpen ? ' open' : ''}`} aria-label="Admin navigation">
-        <Link to="/admin" className="admin-brand">
-          <img src="/logo.png" alt="NIMCOS logo" />
-          <span className="admin-brand-text">
-            <span className="admin-brand-title">NIMCOS</span>
-            <span className="admin-brand-subtitle">Admin Panel</span>
-          </span>
-        </Link>
-
-        <nav className="admin-nav" aria-label="Admin menu">
-          {adminLinks.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.end}
-              className={({ isActive }) => `admin-nav-link${isActive ? ' active' : ''}`}
-            >
-              {link.label}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="admin-sidebar-footer">
-          <strong>{adminName}</strong>
-          Signed in as Admin / HR
-        </div>
-      </aside>
-
-      {sidebarOpen && (
-        <div
-          className="admin-overlay"
-          onClick={() => setSidebarOpen(false)}
-          aria-hidden="true"
-        />
-      )}
+      <AdminSidebar
+        adminName={adminName}
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+      />
 
       <div className="admin-main">
         <header className="admin-topbar">

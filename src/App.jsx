@@ -7,39 +7,18 @@ import ProtectedRoute from './components/routes/ProtectedRoute'
 import AdminLayout from './layouts/AdminLayout'
 import PublicLayout from './layouts/PublicLayout'
 import AdminLogin from './pages/admin/AdminLogin'
+import Applications from './pages/admin/Applications'
+import Dashboard from './pages/admin/Dashboard'
+import Interviews from './pages/admin/Interviews'
 import ManageJobs from './pages/admin/ManageJobs'
 import PostJob from './pages/admin/PostJob'
+import Reports from './pages/admin/Reports'
 import Home from './pages/applicant/Home'
 import JobDetails from './pages/applicant/JobDetails'
 import Login from './pages/applicant/Login'
 import MyApplications from './pages/applicant/MyApplications'
 import Register from './pages/applicant/Register'
 import Vacancies from './pages/applicant/Vacancies'
-
-// Temporary placeholder for screens that are built in later phases.
-function PlaceholderPage({ title, description, admin = false }) {
-  const content = (
-    <>
-      <div className="page-header">
-        <div>
-          <h1>{title}</h1>
-          <p>{description}</p>
-        </div>
-      </div>
-      <div className="card">
-        <p className="muted mb-0">
-          This screen is under construction and will be completed in an upcoming phase.
-        </p>
-      </div>
-    </>
-  )
-
-  if (admin) {
-    return content
-  }
-
-  return <div className="container page">{content}</div>
-}
 
 function NotFound() {
   return (
@@ -82,45 +61,13 @@ export default function App() {
         {/* Admin area: AdminRoute guards it, AdminLayout adds the sidebar */}
         <Route element={<AdminRoute />}>
           <Route element={<AdminLayout />}>
-            <Route
-              path="/admin"
-              element={
-                <PlaceholderPage admin title="Dashboard" description="Overview of recruitment activity." />
-              }
-            />
+            <Route path="/admin" element={<Dashboard />} />
             <Route path="/admin/jobs" element={<ManageJobs />} />
             <Route path="/admin/jobs/new" element={<PostJob />} />
             <Route path="/admin/jobs/:id/edit" element={<PostJob />} />
-            <Route
-              path="/admin/applications"
-              element={
-                <PlaceholderPage
-                  admin
-                  title="Applications"
-                  description="Review applications, shortlist candidates and download CVs."
-                />
-              }
-            />
-            <Route
-              path="/admin/interviews"
-              element={
-                <PlaceholderPage
-                  admin
-                  title="Interviews"
-                  description="Schedule and manage interview invitations."
-                />
-              }
-            />
-            <Route
-              path="/admin/reports"
-              element={
-                <PlaceholderPage
-                  admin
-                  title="Reports"
-                  description="Recruitment reports and printing."
-                />
-              }
-            />
+            <Route path="/admin/applications" element={<Applications />} />
+            <Route path="/admin/interviews" element={<Interviews />} />
+            <Route path="/admin/reports" element={<Reports />} />
           </Route>
         </Route>
       </Routes>

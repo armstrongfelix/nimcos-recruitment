@@ -156,6 +156,39 @@ export function formatDateTime(value, fallback = 'Not available') {
   }).format(date)
 }
 
+// Turn a 24-hour time value like "14:05" into a friendly "2:05 PM".
+export function formatTime(value, fallback = 'Not available') {
+  const text = String(value ?? '').trim()
+  const match = /^(\d{1,2}):(\d{2})$/.exec(text)
+  if (!match) return text || fallback
+
+  const hours24 = Number(match[1])
+  const minutes = Number(match[2])
+  if (hours24 > 23 || minutes > 59) return text
+
+  const period = hours24 >= 12 ? 'PM' : 'AM'
+  const hours12 = hours24 % 12 || 12
+  return `${hours12}:${match[2]} ${period}`
+}
+
+// Combine a date value and a "HH:MM" time string into a number, used to sort interviews.
+export function dateTimeSortValue(dateValue, timeValue) {
+  const date = toDate(dateValue)
+  if (!date) return 0
+
+  const value = new Date(date)
+  const [hours, minutes] = String(timeValue || '')
+    .split(':')
+    .map(Number)
+  value.setHours(
+    Number.isFinite(hours) ? hours : 0,
+    Number.isFinite(minutes) ? minutes : 0,
+    0,
+    0
+  )
+  return value.getTime()
+}
+
 // ---------- Job validators ----------
 
 export function validateJobTitle(value) {
@@ -203,6 +236,59 @@ export function validateDeadline(value, allowPast = false) {
   if (!allowPast && text < getTodayInputValue()) {
     return 'The deadline cannot be in the past.'
   }
+  return ''
+}
+
+// ---------- Interview validators ----------
+
+const TIME_INPUT_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
+
+// Convert a date input value (YYYY-MM-DD) into a local Date at midnight (or null if invalid).
+export function inputValueToDate(value) {
+  const text = String(value ?? '').trim()
+  if (!DATE_INPUT_PATTERN.test(text)) return null
+
+  const [year, month, day] = text.split('-').map(Number)
+  const date = new Date(year, month - 1, day)
+
+  // Reject impossible dates such as 2026-02-31 that JavaScript would roll over.
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    return null
+  }
+
+  return date
+}
+
+export function validateInterviewDate(value) {
+  const text = String(value ?? '').trim()
+  if (!text) return 'Interview date is required.'
+
+  const date = inputValueToDate(text)
+  if (!date) return 'Enter a valid interview date.'
+
+  // Compare with the start of today, so today's date is still allowed.
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  if (date.getTime() < today.getTime()) {
+    return 'Interview date cannot be in the past.'
+  }
+
+  return ''
+}
+
+export function validateInterviewTime(value) {
+  const text = String(value ?? '').trim()
+  if (!text) return 'Interview time is required.'
+  if (!TIME_INPUT_PATTERN.test(text)) return 'Enter a valid interview time (for example 09:30).'
+  return ''
+}
+
+export function validateInterviewVenue(value) {
+  const venue = String(value ?? '').trim()
+  if (!venue) return 'Interview venue is required.'
+  if (venue.length < 3) return 'Venue must be at least 3 characters.'
+  if (venue.length > 200) return 'Venue must not exceed 200 characters.'
   return ''
 }
 

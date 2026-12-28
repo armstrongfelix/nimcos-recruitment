@@ -517,6 +517,96 @@
   border-bottom: 0;
 }
 
+/* ---------- Applications page ---------- */
+.shortlist-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.9rem;
+}
+
+.shortlist-controls .form-field {
+  flex: 1 1 260px;
+  max-width: 460px;
+  margin-bottom: 0;
+}
+
+.shortlist-controls .btn {
+  flex-shrink: 0;
+}
+
+.shortlist-note {
+  margin: 0.85rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.shortlist-note.ready {
+  color: var(--success);
+  font-weight: 600;
+}
+
+/* The table is shown on bigger screens and the cards are shown on phones. */
+.applications-cards {
+  display: none;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 760px) {
+  .applications-table-wrap {
+    display: none;
+  }
+
+  .applications-cards {
+    display: grid;
+  }
+}
+
+/* ---------- Interviews page ---------- */
+.interview-target {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: #f8faf9;
+}
+
+.interview-target h3 {
+  margin: 0 0 0.15rem;
+  font-size: 1.02rem;
+}
+
+.interview-target p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+/* ---------- Reports ---------- */
+/* Elements with this class only appear when the page is printed. */
+.print-only {
+  display: none;
+}
+
+.report-print-header {
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--primary);
+}
+
+.report-print-header h1 {
+  margin: 0 0 0.15rem;
+  color: var(--text);
+  font-size: 1.25rem;
+}
+
+.report-print-header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
 /* ---------- Print ---------- */
 @media print {
   .admin-sidebar,
@@ -526,6 +616,28 @@
   button,
   .btn {
     display: none !important;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .report-print-header {
+    border-bottom-color: #000000;
+  }
+
+  .report-meta {
+    font-size: 9.5pt;
+  }
+
+  /* Let the report table headers wrap so many columns fit on the printed page. */
+  .report-section .data-table th {
+    white-space: normal;
+  }
+
+  .report-section .data-table th,
+  .report-section .data-table td {
+    padding: 0.45rem 0.5rem;
   }
 
   .admin-shell,
@@ -557,9 +669,12 @@
     font-size: 9.5pt;
   }
 
-  .report-section,
   .panel,
   tr {
     break-inside: avoid;
+  }
+
+  .report-heading {
+    break-after: avoid;
   }
 }

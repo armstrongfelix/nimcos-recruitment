@@ -35,6 +35,30 @@ export const STATUS_TRANSITIONS = {
   [APPLICATION_STATUS.NOT_SELECTED]: [],
 }
 
+// All statuses in the order they are shown in filters and reports.
+export const APPLICATION_STATUSES = [
+  APPLICATION_STATUS.PENDING,
+  APPLICATION_STATUS.SHORTLISTED,
+  APPLICATION_STATUS.INVITED,
+  APPLICATION_STATUS.EMPLOYED,
+  APPLICATION_STATUS.NOT_SELECTED,
+]
+
+// Button text for each manual status change on the admin Applications page.
+export const STATUS_ACTION_LABELS = {
+  [APPLICATION_STATUS.SHORTLISTED]: 'Shortlist',
+  [APPLICATION_STATUS.EMPLOYED]: 'Mark Employed',
+  [APPLICATION_STATUS.NOT_SELECTED]: 'Not Selected',
+}
+
+// Manual status changes allowed on the Applications page.
+// "Invited for Interview" is left out because it is only set by scheduling an interview.
+export function getManualStatusOptions(status) {
+  return (STATUS_TRANSITIONS[status] || []).filter(
+    (nextStatus) => nextStatus !== APPLICATION_STATUS.INVITED
+  )
+}
+
 // Job status names.
 export const JOB_STATUS = {
   OPEN: 'Open',
