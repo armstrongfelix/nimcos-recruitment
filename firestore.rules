@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function jobOpen(jobId) {
+      let job = get(/databases/$(database)/documents/jobs/$(jobId)).data;
+      return job.status == 'Open' && request.time < job.deadline;
+    }
+    function matchesProfile(data) {
+      let p = get(/databases/$(database)/documents/applicants/$(request.auth.uid)).data;
+      return data.qualificationAtApply == p.qualification && data.experienceAtApply == p.experience;
+    }
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+    match /applicants/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isOwner(uid);
+    }
+    match /jobs/{jobId} {
+      allow read: if true;
+      allow create, update: if isAdmin();
+    }
+    match /applications/{appId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.applicantId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.applicantId == request.auth.uid
+        && appId == request.auth.uid + '_' + request.resource.data.jobId
+        && request.resource.data.status == 'Pending'
+        && jobOpen(request.resource.data.jobId)
+        && matchesProfile(request.resource.data)
+        && existsAfter(/databases/$(database)/documents/cvs/$(appId));
+      allow update: if isAdmin();
+    }
+    match /cvs/{appId} {
+      allow read: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.applicantId == request.auth.uid
+        && appId.matches(request.auth.uid + '_.*')
+        && request.resource.data.file.size() <= 700 * 1024;
+    }
+    match /interviews/{appId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.applicantId == request.auth.uid);
+      allow write: if isAdmin();
+    }
+  }
+}
